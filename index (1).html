@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guardian — Campus Safety SOS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0B1220;
+    --surface:#141B2E;
+    --surface-2:#1B2440;
+    --text:#E8ECF4;
+    --muted:#8B95AC;
+    --danger:#FF3B4E;
+    --danger-dim:#5c1620;
+    --safe:#34D399;
+    --amber:#FFB020;
+    --border:#242F4D;
+    --radius:16px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter', sans-serif;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  .app{
+    max-width:480px;
+    margin:0 auto;
+    min-height:100vh;
+    background:linear-gradient(180deg, #0B1220 0%, #0D1526 100%);
+    position:relative;
+    padding-bottom:100px;
+  }
+  header{
+    padding:24px 20px 16px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+  }
+  .brand{display:flex; align-items:center; gap:10px;}
+  .brand-mark{
+    width:34px; height:34px;
+    border-radius:9px;
+    background:linear-gradient(135deg, var(--danger), #FF7A5C);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:700;
+    font-size:16px;
+  }
+  .brand-name{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    font-size:18px;
+    letter-spacing:-0.01em;
+  }
+  .status-chip{
+    font-size:12px;
+    color:var(--muted);
+    background:var(--surface);
+    border:1px solid var(--border);
+    padding:6px 12px;
+    border-radius:20px;
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+  .dot{width:7px; height:7px; border-radius:50%; background:var(--muted);}
+  .dot.on{background:var(--safe); box-shadow:0 0 8px var(--safe);}
+
+  nav.tabs{
+    display:flex;
+    gap:8px;
+    padding:0 20px 20px;
+  }
+  .tab-btn{
+    flex:1;
+    background:var(--surface);
+    border:1px solid var(--border);
+    color:var(--muted);
+    padding:10px 8px;
+    border-radius:10px;
+    font-size:13px;
+    font-weight:600;
+    cursor:pointer;
+    transition:all .15s ease;
+    font-family:'Inter', sans-serif;
+  }
+  .tab-btn.active{
+    background:var(--surface-2);
+    color:var(--text);
+    border-color:#3A4568;
+  }
+
+  section.view{ display:none; padding:0 20px; }
+  section.view.active{ display:block; }
+
+  /* ---- HOME / SOS VIEW ---- */
+  .sos-wrap{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:36px 0 20px;
+  }
+  .radar{
+    position:relative;
+    width:260px; height:260px;
+    display:flex; align-items:center; justify-content:center;
+    margin-bottom:28px;
+  }
+  .ring{
+    position:absolute;
+    border-radius:50%;
+    border:1.5px solid rgba(255,59,78,0.35);
+    animation:pulse 2.6s ease-out infinite;
+  }
+  .ring:nth-child(1){width:100%; height:100%; animation-delay:0s;}
+  .ring:nth-child(2){width:100%; height:100%; animation-delay:.9s;}
+  .ring:nth-child(3){width:100%; height:100%; animation-delay:1.8s;}
+  @keyframes pulse{
+    0%{ transform:scale(.55); opacity:.9;}
+    100%{ transform:scale(1); opacity:0;}
+  }
+  .sos-btn{
+    width:168px; height:168px;
+    border-radius:50%;
+    border:none;
+    background:radial-gradient(circle at 35% 30%, #FF5C6C, var(--danger) 70%);
+    color:white;
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:700;
+    font-size:28px;
+    letter-spacing:0.02em;
+    cursor:pointer;
+    box-shadow:0 0 0 6px rgba(255,59,78,0.12), 0 20px 40px -10px rgba(255,59,78,0.5);
+    transition:transform .12s ease;
+    z-index:2;
+  }
+  .sos-btn:active{ transform:scale(0.94); }
+  .sos-hint{
+    color:var(--muted);
+    font-size:13px;
+    margin-top:18px;
+    text-align:center;
+    max-width:260px;
+    line-height:1.5;
+  }
+  .sos-active-banner{
+    display:none;
+    background:var(--danger-dim);
+    border:1px solid var(--danger);
+    border-radius:var(--radius);
+    padding:16px;
+    margin:0 0 20px;
+  }
+  .sos-active-banner.show{display:block;}
+  .sos-active-banner .row{display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;}
+  .sos-active-banner strong{font-family:'Space Grotesk',sans-serif; font-size:15px;}
+  .resolve-btn{
+    width:100%;
+    background:var(--safe);
+    color:#06281C;
+    border:none;
+    padding:12px;
+    border-radius:10px;
+    font-weight:700;
+    font-size:14px;
+    cursor:pointer;
+    margin-top:4px;
+  }
+
+  .quick-actions{
+    display:flex;
+    gap:10px;
+    margin-bottom:24px;
+  }
+  .quick-actions button{
+    flex:1;
+    background:var(--surface);
+    border:1px solid var(--border);
+    color:var(--text);
+    padding:14px 8px;
+    border-radius:12px;
+    font-size:12.5px;
+    font-weight:600;
+    cursor:pointer;
+    font-family:'Inter', sans-serif;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:6px;
+  }
+  .quick-actions button:hover{ border-color:#3A4568; }
+  .qa-icon{font-size:20px;}
+
+  .section-title{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    font-size:15px;
+    margin:22px 0 12px;
+    color:var(--text);
+  }
+  .log-item{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:14px;
+    margin-bottom:10px;
+    font-size:13px;
+  }
+  .log-item .top{display:flex; justify-content:space-between; margin-bottom:4px;}
+  .log-item .top strong{font-size:13px;}
+  .log-item .top span{color:var(--muted); font-size:12px;}
+  .log-item .coords{color:var(--muted); font-size:12px;}
+  .badge{
+    font-size:10.5px;
+    font-weight:700;
+    padding:2px 8px;
+    border-radius:20px;
+    text-transform:uppercase;
+    letter-spacing:.03em;
+  }
+  .badge.active{background:rgba(255,59,78,0.15); color:var(--danger);}
+  .badge.resolved{background:rgba(52,211,153,0.15); color:var(--safe);}
+  .empty{color:var(--muted); font-size:13px; text-align:center; padding:24px 0;}
+
+  /* ---- CONTACTS VIEW ---- */
+  .contact-card{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:14px;
+    margin-bottom:10px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+  }
+  .contact-info strong{display:block; font-size:14px; margin-bottom:2px;}
+  .contact-info span{color:var(--muted); font-size:12.5px;}
+  .del-btn{
+    background:none;
+    border:1px solid var(--border);
+    color:var(--muted);
+    width:30px; height:30px;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:14px;
+  }
+  .add-form{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:16px;
+    margin-top:16px;
+  }
+  .add-form input{
+    width:100%;
+    background:var(--surface-2);
+    border:1px solid var(--border);
+    color:var(--text);
+    padding:11px 12px;
+    border-radius:9px;
+    font-size:13.5px;
+    margin-bottom:10px;
+    font-family:'Inter',sans-serif;
+  }
+  .add-form input::placeholder{color:var(--muted);}
+  .add-form button{
+    width:100%;
+    background:var(--text);
+    color:var(--bg);
+    border:none;
+    padding:12px;
+    border-radius:9px;
+    font-weight:700;
+    font-size:13.5px;
+    cursor:pointer;
+  }
+
+  /* ---- FAKE CALL OVERLAY ---- */
+  .call-overlay{
+    display:none;
+    position:fixed;
+    inset:0;
+    background:linear-gradient(180deg,#1a2340,#0B1220);
+    z-index:100;
+    flex-direction:column;
+    align-items:center;
+    justify-content:space-between;
+    padding:60px 30px 50px;
+    max-width:480px;
+    margin:0 auto;
+  }
+  .call-overlay.show{display:flex;}
+  .caller-info{ text-align:center; margin-top:40px; }
+  .caller-avatar{
+    width:110px; height:110px;
+    border-radius:50%;
+    background:var(--surface-2);
+    display:flex; align-items:center; justify-content:center;
+    font-size:40px;
+    margin:0 auto 20px;
+    border:2px solid var(--border);
+  }
+  .caller-name{font-family:'Space Grotesk',sans-serif; font-size:24px; font-weight:600; margin-bottom:6px;}
+  .caller-sub{color:var(--muted); font-size:14px;}
+  .call-actions{
+    display:flex;
+    justify-content:space-between;
+    width:100%;
+  }
+  .call-btn{
+    width:64px; height:64px;
+    border-radius:50%;
+    border:none;
+    font-size:24px;
+    cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .call-btn.decline{background:var(--danger); color:white;}
+  .call-btn.accept{background:var(--safe); color:#06281C;}
+
+  .bottombar{
+    position:fixed;
+    bottom:0; left:0; right:0;
+    max-width:480px;
+    margin:0 auto;
+    background:rgba(11,18,32,0.85);
+    backdrop-filter:blur(12px);
+    border-top:1px solid var(--border);
+    padding:12px 20px calc(12px + env(safe-area-inset-bottom));
+    display:flex;
+    justify-content:center;
+  }
+  .fake-call-btn{
+    background:var(--surface-2);
+    border:1px solid var(--border);
+    color:var(--text);
+    padding:12px 20px;
+    border-radius:12px;
+    font-size:13px;
+    font-weight:600;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    cursor:pointer;
+    font-family:'Inter',sans-serif;
+  }
+
+  .toast{
+    position:fixed;
+    top:20px; left:50%;
+    transform:translateX(-50%) translateY(-20px);
+    background:var(--surface-2);
+    border:1px solid var(--border);
+    color:var(--text);
+    padding:12px 18px;
+    border-radius:10px;
+    font-size:13px;
+    z-index:200;
+    opacity:0;
+    transition:all .25s ease;
+    max-width:90%;
+    text-align:center;
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header>
+    <div class="brand">
+      <div class="brand-mark">G</div>
+      <div class="brand-name">Guardian</div>
+    </div>
+    <div class="status-chip"><span class="dot" id="locDot"></span><span id="locStatus">Location off</span></div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-view="home">SOS</button>
+    <button class="tab-btn" data-view="contacts">Contacts</button>
+    <button class="tab-btn" data-view="log">Alert Log</button>
+  </nav>
+
+  <!-- HOME VIEW -->
+  <section class="view active" id="view-home">
+
+    <div class="sos-active-banner" id="activeBanner">
+      <div class="row">
+        <strong>🔴 SOS Active</strong>
+        <span id="activeTime" style="color:var(--muted); font-size:12px;"></span>
+      </div>
+      <div style="color:var(--muted); font-size:12.5px;" id="activeCoords"></div>
+      <button class="resolve-btn" onclick="resolveAlert()">Mark as Safe</button>
+    </div>
+
+    <div class="sos-wrap">
+      <div class="radar">
+        <div class="ring"></div>
+        <div class="ring"></div>
+        <div class="ring"></div>
+        <button class="sos-btn" onclick="triggerSOS()">SOS</button>
+      </div>
+      <p class="sos-hint">Tap to instantly share your live location with your trusted contacts.</p>
+    </div>
+
+    <div class="quick-actions">
+      <button onclick="switchView('contacts')"><span class="qa-icon">👥</span>Manage Contacts</button>
+      <button onclick="triggerFakeCall()"><span class="qa-icon">📞</span>Fake Call</button>
+    </div>
+
+  </section>
+
+  <!-- CONTACTS VIEW -->
+  <section class="view" id="view-contacts">
+    <div class="section-title">Trusted Contacts</div>
+    <div id="contactsList"></div>
+
+    <div class="add-form">
+      <input type="text" id="cName" placeholder="Name">
+      <input type="tel" id="cPhone" placeholder="Phone number (with country code)">
+      <input type="email" id="cEmail" placeholder="Email (optional)">
+      <button onclick="addContact()">+ Add Contact</button>
+    </div>
+  </section>
+
+  <!-- LOG VIEW -->
+  <section class="view" id="view-log">
+    <div class="section-title">Alert History</div>
+    <div id="logList"></div>
+  </section>
+
+  <div class="bottombar">
+    <button class="fake-call-btn" onclick="triggerFakeCall()">📞 Trigger Fake Call</button>
+  </div>
+</div>
+
+<!-- FAKE CALL OVERLAY -->
+<div class="call-overlay" id="callOverlay">
+  <div style="text-align:center; color:var(--muted); font-size:13px; margin-top:10px;">Incoming call</div>
+  <div class="caller-info">
+    <div class="caller-avatar">👤</div>
+    <div class="caller-name">Amma</div>
+    <div class="caller-sub">Mobile</div>
+  </div>
+  <div class="call-actions">
+    <button class="call-btn decline" onclick="endFakeCall()">✕</button>
+    <button class="call-btn accept" onclick="endFakeCall()">✓</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ---------- Storage helpers ----------
+const store = {
+  get(key, fallback){
+    try{ return JSON.parse(localStorage.getItem(key)) ?? fallback; }
+    catch(e){ return fallback; }
+  },
+  set(key, val){ localStorage.setItem(key, JSON.stringify(val)); }
+};
+
+let contacts = store.get('guardian_contacts', []);
+let alerts = store.get('guardian_alerts', []);
+let currentLocation = null;
+
+// ---------- Toast ----------
+function showToast(msg, duration=3000){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(()=> t.classList.remove('show'), duration);
+}
+
+// ---------- Tabs ----------
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=> switchView(btn.dataset.view));
+});
+function switchView(name){
+  document.querySelectorAll('.tab-btn').forEach(b=> b.classList.toggle('active', b.dataset.view===name));
+  document.querySelectorAll('.view').forEach(v=> v.classList.remove('active'));
+  document.getElementById('view-'+name).classList.add('active');
+  if(name==='contacts') renderContacts();
+  if(name==='log') renderLog();
+}
+
+// ---------- Location ----------
+function updateLocationStatus(on){
+  document.getElementById('locDot').classList.toggle('on', on);
+  document.getElementById('locStatus').textContent = on ? 'Location ready' : 'Location off';
+}
+
+function getLocation(){
+  return new Promise((resolve, reject)=>{
+    if(!navigator.geolocation){
+      reject('Geolocation not supported on this device/browser.');
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      pos=>{
+        currentLocation = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        updateLocationStatus(true);
+        resolve(currentLocation);
+      },
+      err=>{ updateLocationStatus(false); reject(err.message); },
+      { enableHighAccuracy:true, timeout:8000 }
+    );
+  });
+}
+
+// try to get location on load (silently)
+getLocation().catch(()=>{});
+
+// ---------- Contacts ----------
+function renderContacts(){
+  const list = document.getElementById('contactsList');
+  if(contacts.length === 0){
+    list.innerHTML = '<div class="empty">No trusted contacts yet. Add someone below so they can be alerted during an SOS.</div>';
+    return;
+  }
+  list.innerHTML = contacts.map((c,i)=>`
+    <div class="contact-card">
+      <div class="contact-info">
+        <strong>${escapeHtml(c.name)}</strong>
+        <span>${escapeHtml(c.phone)}${c.email ? ' · '+escapeHtml(c.email) : ''}</span>
+      </div>
+      <button class="del-btn" onclick="removeContact(${i})">✕</button>
+    </div>
+  `).join('');
+}
+
+function addContact(){
+  const name = document.getElementById('cName').value.trim();
+  const phone = document.getElementById('cPhone').value.trim();
+  const email = document.getElementById('cEmail').value.trim();
+  if(!name || !phone){
+    showToast('Please enter at least a name and phone number.');
+    return;
+  }
+  contacts.push({name, phone, email});
+  store.set('guardian_contacts', contacts);
+  document.getElementById('cName').value='';
+  document.getElementById('cPhone').value='';
+  document.getElementById('cEmail').value='';
+  renderContacts();
+  showToast('Contact added.');
+}
+
+function removeContact(i){
+  contacts.splice(i,1);
+  store.set('guardian_contacts', contacts);
+  renderContacts();
+}
+
+function escapeHtml(str){
+  const d = document.createElement('div');
+  d.textContent = str;
+  return d.innerHTML;
+}
+
+// ---------- SOS ----------
+async function triggerSOS(){
+  if(contacts.length === 0){
+    showToast('Add at least one trusted contact first.');
+    switchView('contacts');
+    return;
+  }
+
+  let loc;
+  try{
+    loc = await getLocation();
+  }catch(e){
+    showToast('Could not get location: ' + e);
+    return;
+  }
+
+  const alert = {
+    id: Date.now(),
+    lat: loc.lat,
+    lng: loc.lng,
+    time: new Date().toISOString(),
+    status: 'active'
+  };
+  alerts.unshift(alert);
+  store.set('guardian_alerts', alerts);
+  showActiveBanner(alert);
+  showToast('SOS triggered. Opening alert message for your contacts…');
+
+  const mapsLink = `https://maps.google.com/?q=${loc.lat},${loc.lng}`;
+  const message = `EMERGENCY: I need help. My live location is: ${mapsLink} (sent via Guardian app at ${new Date().toLocaleString()})`;
+
+  // Open WhatsApp share to first contact, and mailto as backup
+  const firstContact = contacts[0];
+  const waPhone = firstContact.phone.replace(/[^0-9]/g,'');
+  const waUrl = `https://wa.me/${waPhone}?text=${encodeURIComponent(message)}`;
+  window.open(waUrl, '_blank');
+
+  if(firstContact.email){
+    setTimeout(()=>{
+      window.location.href = `mailto:${contacts.filter(c=>c.email).map(c=>c.email).join(',')}?subject=EMERGENCY SOS Alert&body=${encodeURIComponent(message)}`;
+    }, 800);
+  }
+}
+
+function showActiveBanner(alert){
+  document.getElementById('activeBanner').classList.add('show');
+  document.getElementById('activeCoords').textContent = `📍 ${alert.lat.toFixed(5)}, ${alert.lng.toFixed(5)}`;
+  document.getElementById('activeTime').textContent = new Date(alert.time).toLocaleTimeString();
+}
+
+function resolveAlert(){
+  const active = alerts.find(a=> a.status === 'active');
+  if(active){
+    active.status = 'resolved';
+    store.set('guardian_alerts', alerts);
+  }
+  document.getElementById('activeBanner').classList.remove('show');
+  showToast('Marked as safe.');
+}
+
+function renderLog(){
+  const list = document.getElementById('logList');
+  if(alerts.length === 0){
+    list.innerHTML = '<div class="empty">No alerts yet. Your SOS history will appear here.</div>';
+    return;
+  }
+  list.innerHTML = alerts.map(a=>`
+    <div class="log-item">
+      <div class="top">
+        <strong>${new Date(a.time).toLocaleDateString()} · ${new Date(a.time).toLocaleTimeString()}</strong>
+        <span class="badge ${a.status}">${a.status}</span>
+      </div>
+      <div class="coords">📍 ${a.lat.toFixed(5)}, ${a.lng.toFixed(5)}</div>
+    </div>
+  `).join('');
+}
+
+// check for active alert on load
+window.addEventListener('load', ()=>{
+  const active = alerts.find(a=> a.status === 'active');
+  if(active) showActiveBanner(active);
+  renderContacts();
+});
+
+// ---------- Fake Call ----------
+let ringInterval = null;
+let audioCtx = null;
+
+function playRingtone(){
+  audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+  const now = audioCtx.currentTime;
+  [0, 0.5].forEach(offset=>{
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = 950;
+    gain.gain.setValueAtTime(0.0001, now+offset);
+    gain.gain.linearRampToValueAtTime(0.15, now+offset+0.05);
+    gain.gain.linearRampToValueAtTime(0.0001, now+offset+0.4);
+    osc.connect(gain).connect(audioCtx.destination);
+    osc.start(now+offset);
+    osc.stop(now+offset+0.45);
+  });
+}
+
+function triggerFakeCall(){
+  document.getElementById('callOverlay').classList.add('show');
+  playRingtone();
+  ringInterval = setInterval(playRingtone, 2000);
+}
+
+function endFakeCall(){
+  document.getElementById('callOverlay').classList.remove('show');
+  clearInterval(ringInterval);
+}
+</script>
+</body>
+</html>
